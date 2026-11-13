@@ -133,3 +133,82 @@ refactoring, formatting, renames, test-only or repository-tooling changes.
 ### Signing
 
 Assemblies are signed with `src/DevOp.Toon/DevOp.snk` (public signing). Do not modify or replace it.
+
+- First line: **short summary sentence**
+- Followed by **3–6 bullet points**
+- Each bullet starts with a **strong verb**
+
+### Allowed prefixes
+
+- `Adds` – new functionality  
+- `Improves` – enhancements or performance  
+- `Fixes` – bug fixes  
+- `Breaking` – breaking changes (must be explicit)  
+- `Updates` – meaningful dependency/platform updates only  
+
+### Style rules
+
+- Focus on **consumer impact**
+- Be **specific** (no vague phrases like `updates` or `various fixes`)
+- Use **present tense**
+- Keep concise (max ~5–10 lines)
+- Plain text only (NuGet-friendly)
+- No marketing language or fluff
+
+---
+
+## 5. Example
+
+```xml
+<PackageReleaseNotes>
+  Improves TOON protocol handling and serialization consistency.
+  - Adds support for updated TOON 3.0 structures
+  - Improves token efficiency and output formatting
+  - Fixes edge cases in nested object serialization
+  - Improves compatibility across .NET target frameworks
+</PackageReleaseNotes>
+---
+
+## TOON workspace context
+
+*Moved here on 2026-09-07 from `~/Projects/CLAUDE.md`, which sat one directory above every repo in
+`~/Projects` and was therefore auto-loaded into all 21 of them — including the 16 with nothing to do with
+TOON (mail, nexus, devop-shared…), each paying ~1,200 tokens of it on every session. It belongs in the
+TOON repos and now lives in each of the four.*
+
+This repository is one of four related .NET repositories for **TOON** (Token-Oriented Object Notation),
+a token-efficient alternative to JSON. They form a dependency chain:
+
+```
+DevOp.Toon.Core  →  DevOp.Toon  →  DevOp.Toon.API
+DevOp.Toon.Core  +  DevOp.Toon  →  DevOp.Toon.Client
+```
+
+- **`DevOp.Toon.Core`** — Lightweight contracts package: `ToonPropertyNameAttribute`, shared enums (`ToonDelimiter`, `ToonKeyFolding`, `ToonPathExpansion`, `ToonObjectArrayLayout`). Targets `netstandard2.0`, `net8.0`, `net9.0`, `net10.0`.
+- **`DevOp.Toon`** — Core runtime: `ToonEncoder`, `ToonDecoder`, `ToonService`/`IToonService`, DI registration via `AddToon(...)`, JSON interop. Targets the same frameworks.
+- **`DevOp.Toon.API`** — ASP.NET Core MVC input/output formatters for `text/toon` and `application/toon` media types. Targets `net8.0` and `net10.0`.
+- **`DevOp.Toon.Client`** — Typed HTTP client: `IToonClient`, `ToonClientOptions`, `AddToonClient(...)`. Calls TOON-first APIs with automatic TOON encoding, TOON/JSON response negotiation, and per-request `X-Toon-Option-*` override headers. Targets `netstandard2.0`, `net8.0`, `net9.0`, `net10.0`.
+
+### Local cross-repo development (Debug builds)
+
+Debug builds can substitute NuGet packages with local project references using environment variables:
+
+| Variable | Points to |
+|---|---|
+| `DEVOP_TOON_CORE_CSPROJ` | `DevOp.Toon.Core/DevOp.Toon.Core.csproj` |
+| `DEVOP_TOON_CSPROJ` | `DevOp.Toon/src/DevOp.Toon/DevOp.Toon.csproj` |
+| `DEVOP_TOON_API_CSPROJ` | `DevOp.Toon.API/src/DevOp.Toon.API/DevOp.Toon.API.csproj` |
+
+Set the relevant env vars before `dotnet build -c Debug`. Release builds always use NuGet. Do not
+hardcode paths. Note these are commonly left exported in a shell; they are inert in repos that do not
+reference the TOON packages, so their presence says nothing about the current build.
+
+### Documentation
+
+Maintain project and process documentation in Markdown files inside the repositories:
+- package-facing setup in `README.md`
+- deeper notes in `Documentation/`
+- DocMost-ready page trees and copy in `Documentation/DocMost/` where present
+
+Do not update Confluence as part of normal work. If a documentation change should also appear on the
+DocMost site, update the Markdown source first and call out the pages or spaces that need manual syncing.
